@@ -1,15 +1,23 @@
 # Rabbit Fox Island in 3D
 
-On Windows, double-click **Launch Island.cmd**. The first launch installs the locked dependencies if needed. Keep its terminal open while exploring and use Ctrl+C to stop the local server.
+## Run on macOS
 
-Alternatively, run these commands in the `visual` folder with Node.js 22.12 or later and a WebGL 2 browser.
+Install [Node.js LTS](https://nodejs.org/en/download) with npm (Node.js 22.12 or a newer LTS release). For a fresh checkout, see the [Mac setup instructions](../README.md#run-the-3d-island-on-a-mac). Open Terminal in this `visual` folder and run the following commands.
 
 ```sh
 npm ci
-npm run dev
+npm run dev -- --open
 ```
 
-Follow the loopback URL that Vite prints. All models, textures, fonts and icons run locally. To check the project, use `npm test` and `npm run build`. To serve the compiled version, run `npm run preview`.
+Use the Local URL printed by Vite if a browser doesn't open. The 3D view needs WebGL 2. Press **Control+C** in Terminal to stop the server. For later runs, repeat only the second command unless the lockfile changed.
+
+## Run on Windows
+
+With Node.js installed, double-click **Launch Island.cmd**. The first launch installs the locked dependencies if needed. Keep its terminal open while exploring and use Ctrl+C to stop the local server.
+
+## Test and build
+
+Run `npm test` and `npm run build` in the `visual` folder. Run `npm run preview` to serve the compiled version locally. All models, textures, fonts and icons are bundled with the app.
 
 ## Exploring a run
 
