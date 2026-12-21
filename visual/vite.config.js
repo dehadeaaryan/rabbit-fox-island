@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  // Keep scripts, fonts and the worker relative to the deployed project directory.
+  base: './',
   build: {
     rollupOptions: {
       output: {

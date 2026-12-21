@@ -19,6 +19,14 @@ With Node.js installed, double-click **Launch Island.cmd**. The first launch ins
 
 Run `npm test` and `npm run build` in the `visual` folder. Run `npm run preview` to serve the compiled version locally. All models, textures, fonts and icons are bundled with the app.
 
+## Host on GitHub Pages
+
+GitHub serves the files in `visual/dist`. Each visitor's browser runs its own simulation and starts a new run on reload.
+
+1. A repository maintainer or admin selects **Settings → Pages → Build and deployment → Source → GitHub Actions**. See [GitHub's Pages guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+2. In **Actions → Island visualizer**, choose **Run workflow**, select `main`, and run it once. The deployment job links to the published site.
+3. After Pages is enabled, subsequent changes to the visualizer on `main` trigger a new deployment. Pull requests only test and build the app.
+
 ## Exploring a run
 
 - The menu under the title switches between the three initial populations in Project A. Each selection starts a fresh run with seed 42.
