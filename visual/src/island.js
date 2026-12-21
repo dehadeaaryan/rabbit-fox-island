@@ -75,6 +75,8 @@ export function makeIsland(canvas, inspect) {
   controls.screenSpacePanning = false
   controls.panSpeed = 0.78
   const home = new THREE.Vector3(0.432, 0.524, 0.735).normalize()
+  const east = new THREE.Vector3(home.z, 0, -home.x).normalize()
+  const direction = new THREE.Vector3()
   let distance
   function resize() {
     const ratio = innerWidth / innerHeight
@@ -161,12 +163,7 @@ export function makeIsland(canvas, inspect) {
   })
   const levels = new Float32Array(64)
   let cells,
-    clock = 0,
-    light = 1
-  const moonColor = new THREE.Color(0x719dff),
-    sunColor = new THREE.Color(0xffdfaa)
-  const nightSky = new THREE.Color(0x829dea),
-    daySky = new THREE.Color(0xfff9ed)
+    clock = 0
   return {
     resetView,
     toggleGrid(on) {
@@ -202,18 +199,26 @@ export function makeIsland(canvas, inspect) {
       })
       wildlife.settle()
     },
-    render(dt, daylight) {
+    render(dt, light) {
       controls.update()
       clock += dt
-      light = THREE.MathUtils.lerp(light, daylight, 0.075)
-      sun.intensity = 1.44 + 1.74 * light
-      sun.color.copy(moonColor).lerp(sunColor, light)
-      sky.color.copy(nightSky).lerp(daySky, light)
-      sky.intensity = 0.67 + 0.69 * light
-      fill.intensity = 0.32 + light * 0.12
+      // One moving key light casts shadows and drives the ocean reflection.
+      // Narrow the arc on portrait displays so both reflections fit the opening view.
+      // Use the original camera axis so orbiting still moves the reflection naturally.
+      const width = Math.min(1, camera.aspect / 1.6)
+      direction.copy(light.direction)
+      direction.addScaledVector(east, direction.dot(east) * (width - 1)).normalize()
+      sun.position.copy(direction).multiplyScalar(19)
+      sun.color.copy(light.beam)
+      sun.intensity = light.power
+      sky.color.copy(light.sky)
+      sky.groundColor.copy(light.bounce)
+      sky.intensity = light.ambient
+      fill.color.copy(light.fill)
+      fill.intensity = light.rim
       for (let i = 0; i < 64; i++)
         levels[i] = THREE.MathUtils.damp(levels[i], cells[i].vegetation, 2, dt)
-      sea.update(clock, light)
+      sea.update(clock, light, direction)
       terrain.update(clock, levels)
       wildlife.update(dt)
       renderer.render(scene, camera)

@@ -244,17 +244,30 @@ h1 {
   font-weight: 550;
   opacity: 0.91;
 }
+#skyLabel::before {
+  content: ' · ';
+}
 #clock {
+  --symbol: #ffca5b;
   width: 48px;
   height: 48px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(var(--amber) var(--progress, 0%), #fff5 0);
+  background: conic-gradient(var(--symbol) var(--progress, 0%), #fff5 0);
+}
+#clock[data-sky='Sunset'] {
+  --symbol: #ff996d;
+}
+#clock[data-sky='Dawn'] {
+  --symbol: #ffc9ad;
+}
+#clock[data-sky='Night'] {
+  --symbol: #bde2ff;
 }
 #clock svg {
   background: #173f42;
-  color: #ffca5b;
+  color: var(--symbol);
   padding: 8px;
   width: 43px;
   height: 43px;
@@ -475,6 +488,9 @@ h2 {
   }
 }
 @media (max-width: 735px) {
+  #skyLabel {
+    display: none;
+  }
   :root {
     --space: 14px;
     --edge: 16px;

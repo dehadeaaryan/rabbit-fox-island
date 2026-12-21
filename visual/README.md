@@ -16,7 +16,8 @@ Follow the loopback URL that Vite prints. All models, textures, fonts and icons 
 - The menu under the title switches between the three initial populations in Project A. Each selection starts a fresh run with seed 42.
 - Drag to orbit. Scroll or pinch to zoom. Right-drag or use two fingers to pan. The frame button restores the opening view.
 - Click any square to see its exact counts. Press **G** to mark the 8 × 8 grid. A1 and H8 are opposite corners.
-- **Space** pauses or resumes playback. The step button pauses and advances by one full day. At 1× a day lasts eight seconds. The sun button switches between daylight, a daily lighting cycle and moonlight.
+- **Space** pauses or resumes playback. The step button pauses and advances by one full day. At 1× a day lasts eight seconds. The sun and moon button switches from automatic lighting to fixed moonlight, fixed daylight and back to automatic.
+- The sky starts in daylight and moves through sunset, night and dawn. At 1× the light follows the simulated day. At higher speeds the sky keeps its eight-second loop to avoid flashing. Pausing freezes the sky, and stepping one full day keeps the same lighting phase.
 - The chart beside the population totals shows up to 360 daily snapshots. Day 1 opens on the initial conditions. Events from the end of each day appear with the following day's starting state.
 - Animals are a sample of the local populations. Migration destinations influence their movement. Individual hops, grazing, running and chases illustrate behavior. Only the model determines births and deaths.
 

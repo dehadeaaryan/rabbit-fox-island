@@ -9,6 +9,8 @@ import {
   Sun,
   Moon,
   SunMoon,
+  Sunrise,
+  Sunset,
   Plus,
   Minus,
   Scan,
@@ -22,6 +24,7 @@ import {
 import { createWorld } from './ecosystem.js'
 import { createPool } from './parallel.js'
 import { makeIsland } from './island.js'
+import { createLighting, phaseName } from './lighting.js'
 
 const icons = {
   ChartNoAxesCombined,
@@ -56,7 +59,8 @@ let world,
   playing = true,
   elapsed = 0,
   pending = false,
-  light = 0,
+  solarPhase = 0,
+  light = 1,
   grid = false
 let selected = -1,
   openPanel = null,
@@ -64,6 +68,7 @@ let selected = -1,
   noticeTimer,
   stopped = false
 const pool = createPool()
+const lighting = createLighting()
 for (const el of all('[data-icon]'))
   el.append(createElement(icons[el.dataset.icon], { 'aria-hidden': 'true' }))
 
@@ -206,6 +211,8 @@ function restart(scenario) {
   rows = null
   history = []
   elapsed = 0
+  solarPhase = 0
+  lighting.reset()
   stopped = false
   $('notice').hidden = true
   $('step').disabled = false
@@ -271,6 +278,7 @@ $('grid').onclick = () => {
   $('grid').setAttribute('aria-pressed', grid)
 }
 const modes = ['Daylight', 'Day and night cycle', 'Moonlight']
+const lightModes = ['day', 'auto', 'night']
 function setLight(mode) {
   light = mode
   icon($('light'), [Sun, SunMoon, Moon][mode])
@@ -303,12 +311,16 @@ window.addEventListener('keydown', (event) => {
   }
 })
 
+const skyIcons = { Daylight: Sun, Sunset, Night: Moon, Dawn: Sunrise }
 let previous = 0,
-  sunUp = true
+  skyLabel
 function frame(now) {
   const seconds = Math.min(0.25, (now - previous) / 1000)
   previous = now
-  if (playing && !document.hidden) {
+  const running = playing && !document.hidden
+  if (running) {
+    // Keep the light on an eight-second loop even at 20× to avoid flashing.
+    solarPhase = (solarPhase + seconds / secondsPerDay) % 1
     elapsed += seconds * speed
     if (elapsed >= secondsPerDay && !pending) {
       elapsed -= secondsPerDay
@@ -316,25 +328,20 @@ function frame(now) {
     }
   }
   const phase = elapsed / secondsPerDay
-  const daylight =
-    light === 0
-      ? 1
-      : light === 2
-        ? 0
-        : Math.min(1, Math.max(0, 0.5 + 0.92 * Math.cos(phase * Math.PI * 2)))
-  if (sunUp !== (daylight > 0.4)) {
-    sunUp = !sunUp
-    icon($('clock'), sunUp ? Sun : Moon)
+  const illumination = lighting.update(lightModes[light], solarPhase, seconds)
+  const nextLabel = phaseName(illumination)
+  if (nextLabel !== skyLabel) {
+    skyLabel = nextLabel
+    icon($('clock'), skyIcons[skyLabel])
+    $('clock').dataset.sky = skyLabel
+    $('skyLabel').textContent = skyLabel
   }
   $('clock').style.setProperty('--progress', (phase * 100).toFixed(2) + '%')
-  island.render(
-    playing && !document.hidden ? Math.min(0.12, seconds * Math.pow(speed, 0.46)) : 0,
-    daylight,
-  )
+  island.render(running ? Math.min(0.12, seconds * Math.pow(speed, 0.46)) : 0, illumination)
   $('loading').hidden = true
   requestAnimationFrame(frame)
 }
-setLight(0)
+setLight(1)
 restart(1)
 requestAnimationFrame((now) => {
   previous = now
