@@ -2,6 +2,18 @@
 
 Semester Project for COSC 40703: High Performance and Parallel Computing
 
+## Animated 3D island
+
+On Windows, open [Launch Island.cmd](visual/Launch%20Island.cmd) in the visual folder. With Node.js 22.12 or later, you can also run these commands from the repository root.
+
+```sh
+cd visual
+npm ci
+npm run dev
+```
+
+See the [visual simulation guide](visual/README.md) for controls, model assumptions and tests. The browser version uses parallel web workers. The original C/OpenMP sources remain in `src/`.
+
 ## Description
 
 Once upon a time there was an island populated only by rabbits, foxes, and vegetation. The island (conveniently enough) was the exact shape of a chessboard. Some local geographers have even drawn gridlines the serve to divide the island into 64 squares to facilitate their demographic studies on the populations of each inhabitant.

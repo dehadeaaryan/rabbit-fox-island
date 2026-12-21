@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#124e57" />
+    <link rel="icon" href="./fox.svg" />
+    <title>Rabbit Fox Island</title>
+  </head>
+  <body>
+    <canvas
+      id="island"
+      aria-label="Animated island. Drag to orbit, scroll to zoom, select a square for local counts."
+    ></canvas>
+    <div class="vignette"></div>
+    <header>
+      <div class="identity">
+        <h1>Rabbit Fox Island</h1>
+        <button id="scenario" aria-expanded="false" aria-controls="choices">
+          <span id="caseLabel">Case 1 · Uniform start</span><i data-icon="ChevronDown"></i>
+        </button>
+      </div>
+      <div class="stats card">
+        <div>
+          <img src="./rabbit.svg" alt="" /><span>Rabbits<strong id="rabbits">6,400</strong></span>
+        </div>
+        <div>
+          <img src="./fox.svg" alt="" /><span>Foxes<strong id="foxes">128</strong></span>
+        </div>
+        <div>
+          <img src="./leaf.svg" alt="" /><span>Vegetation<strong id="growth">100%</strong></span>
+        </div>
+        <button
+          id="chart"
+          data-icon="ChartNoAxesCombined"
+          title="Population history"
+          aria-label="Population history"
+          aria-expanded="false"
+          aria-controls="history"
+        ></button>
+      </div>
+    </header>
+    <section id="choices" class="panel card" hidden>
+      <div class="heading">
+        <h2>Starting conditions</h2>
+        <button class="close" aria-label="Close scenarios" data-icon="X"></button>
+      </div>
+      <p>Choosing a case restarts the simulation.</p>
+      <button data-case="1">
+        <b>01</b
+        ><span
+          >Uniform start<small
+            >100 rabbits and two foxes in each square. Full vegetation.</small
+          ></span
+        >
+      </button>
+      <button data-case="2">
+        <b>02</b
+        ><span
+          >Opposite corners<small
+            >20 foxes in one corner, 800 rabbits opposite. Ten rabbits elsewhere. 30%
+            vegetation.</small
+          ></span
+        >
+      </button>
+      <button data-case="3">
+        <b>03</b
+        ><span
+          >Rabbits only<small
+            >Two rabbits per square with 50% vegetation and no predators.</small
+          ></span
+        >
+      </button>
+    </section>
+    <section id="history" class="panel card" hidden>
+      <div class="heading">
+        <h2>Island history</h2>
+        <button class="close" aria-label="Close history" data-icon="X"></button>
+      </div>
+      <p id="interval"></p>
+      <div id="plots"></div>
+      <p id="changes"></p>
+    </section>
+    <section id="square" class="panel card" hidden>
+      <div class="heading">
+        <h2 id="squareTitle"></h2>
+        <button class="close" aria-label="Close square details" data-icon="X"></button>
+      </div>
+      <div class="data-row">
+        <img src="./rabbit.svg" alt="" />Rabbits <strong id="localRabbits"></strong>
+      </div>
+      <div class="data-row">
+        <img src="./fox.svg" alt="" />Foxes <strong id="localFoxes"></strong>
+      </div>
+      <div class="data-row">
+        <img src="./leaf.svg" alt="" />Vegetation <strong id="localGrowth"></strong>
+      </div>
+      <p id="events"></p>
+    </section>
+    <section id="help" class="panel card" hidden>
+      <div class="heading">
+        <h2>Explore the island</h2>
+        <button class="close" aria-label="Close guide" data-icon="X"></button>
+      </div>
+      <p>
+        Each animal represents a group. Select any of the 64 squares for exact counts. The grass
+        thins as rabbits graze and greens up as it regrows.
+      </p>
+      <p>
+        Drag to orbit, scroll or pinch to zoom, and right-drag or use two fingers to pan. Press
+        <b>Space</b> to pause and <b>G</b> for the grid.
+      </p>
+      <p>
+        At 1×, a day takes 8 seconds. Rabbits breed every 63 days and foxes every 180. Months last
+        30 days.
+      </p>
+      <p id="workers"></p>
+    </section>
+    <aside class="tools dark" aria-label="View controls">
+      <button
+        id="grid"
+        title="Grid (G)"
+        aria-label="Grid"
+        data-icon="Grid2X2"
+        aria-pressed="false"
+      ></button>
+      <button id="light" title="Lighting" aria-label="Lighting" data-icon="Sun"></button>
+      <hr />
+      <button id="plus" data-icon="Plus" title="Zoom in" aria-label="Zoom in"></button>
+      <button id="minus" data-icon="Minus" title="Zoom out" aria-label="Zoom out"></button>
+      <button id="home" title="Reset camera" aria-label="Reset camera" data-icon="Scan"></button>
+    </aside>
+    <footer>
+      <div class="calendar">
+        <div id="clock"><i data-icon="Sun"></i></div>
+        <div><strong id="day">Day 1</strong><span id="year">Year 1</span></div>
+      </div>
+      <div class="controls card" role="group" aria-label="Playback">
+        <button
+          id="restart"
+          title="Restart case"
+          aria-label="Restart case"
+          data-icon="RotateCcw"
+        ></button>
+        <button id="play" title="Pause (Space)" aria-label="Pause" data-icon="Pause"></button>
+        <button
+          id="step"
+          title="Advance one day"
+          aria-label="Advance one day"
+          data-icon="StepForward"
+        ></button>
+        <div class="divider"></div>
+        <div class="speeds" aria-label="Simulation speed">
+          <button data-speed="1" aria-pressed="true">1×</button>
+          <button data-speed="2" aria-pressed="false">2×</button>
+          <button data-speed="5" aria-pressed="false">5×</button>
+          <button data-speed="20" aria-pressed="false">20×</button>
+        </div>
+      </div>
+      <div class="options dark">
+        <button
+          id="info"
+          data-icon="CircleHelp"
+          aria-label="Guide"
+          title="Guide"
+          aria-controls="help"
+          aria-expanded="false"
+        ></button>
+        <button
+          id="full"
+          data-icon="Maximize"
+          aria-label="Full screen"
+          title="Full screen"
+        ></button>
+      </div>
+    </footer>
+    <div id="notice" role="status" hidden></div>
+    <div id="loading">Growing the island…</div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
