@@ -23,6 +23,7 @@ import {
 } from 'lucide'
 import { createWorld } from './ecosystem.js'
 import { createPool } from './parallel.js'
+import { sampleCounts } from './sampling.js'
 import { makeIsland } from './island.js'
 import { createLighting, phaseName } from './lighting.js'
 
@@ -55,6 +56,8 @@ const secondsPerDay = 8
 let world,
   rows,
   stats,
+  sample,
+  scale = 'proportional',
   speed = 1,
   playing = true,
   elapsed = 0,
@@ -133,7 +136,35 @@ function updateLocal() {
     : 'Starting population'
 }
 
+function changeScale(mode) {
+  if (mode === scale) return
+  scale = mode
+  for (const button of all('[data-scale]')) {
+    button.setAttribute('aria-pressed', button.dataset.scale === mode)
+  }
+  sample = sampleCounts(world.cells, scale === 'proportional')
+  island.resample(world, sample, !playing)
+  if (openPanel === 'history') drawScale()
+  else if (!stopped) notify(mode === 'proportional' ? 'Proportional scale' : 'Balanced scale')
+}
+for (const button of all('[data-scale]')) button.onclick = () => changeScale(button.dataset.scale)
+
+function drawScale() {
+  $('shownRabbits').textContent = sample.rabbits
+  $('shownFoxes').textContent = sample.foxes
+  const groups = []
+  if (sample.rabbits) groups.push('1 rabbit ≈ ' + num(Math.round(stats.rabbits / sample.rabbits)))
+  if (sample.foxes) groups.push('1 fox ≈ ' + num(Math.round(stats.foxes / sample.foxes)))
+  $('scaleNote').textContent = groups.length
+    ? groups.join('   ·   ') +
+      (scale === 'proportional'
+        ? '. Counts follow the population ratio, rounded to whole animals.'
+        : '. Each species scales separately so small groups stay visible.')
+    : 'Both populations are extinct.'
+}
+
 function drawHistory() {
+  drawScale()
   const first = history[0].day,
     last = world.day
   $('interval').textContent =
@@ -196,7 +227,8 @@ function displayWorld() {
   const displayedDay = Math.min(world.day + 1, 36000)
   $('day').textContent = 'Day ' + num(displayedDay)
   $('year').textContent = 'Year ' + num(Math.ceil(displayedDay / 360))
-  island.setWorld(world, rows)
+  sample = sampleCounts(world.cells, scale === 'proportional')
+  island.setWorld(world, rows, sample)
   updateLocal()
   if (openPanel === 'history') drawHistory()
 }
@@ -240,7 +272,7 @@ async function advance(single = false) {
       island.settle()
     }
     if (stats.rabbits + stats.foxes === 0 || world.day === 36000) {
-      island.settle()
+      if (world.day === 36000) island.settle()
       stopped = true
       $('step').disabled = true
       playback(false)
@@ -305,6 +337,8 @@ window.addEventListener('keydown', (event) => {
   if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return
   if (event.key === 'Escape') panel(null)
   if (event.key.toLowerCase() === 'g') $('grid').click()
+  if (event.key.toLowerCase() === 'r')
+    changeScale(scale === 'proportional' ? 'balanced' : 'proportional')
   if (event.code === 'Space' && !event.target.matches('button:focus-visible')) {
     event.preventDefault()
     $('play').click()
@@ -337,7 +371,13 @@ function frame(now) {
     $('skyLabel').textContent = skyLabel
   }
   $('clock').style.setProperty('--progress', (phase * 100).toFixed(2) + '%')
-  island.render(running ? Math.min(0.12, seconds * Math.pow(speed, 0.46)) : 0, illumination)
+  // Let the last animal finish falling without running another day.
+  const exitTime = stopped && !document.hidden && !stats.rabbits && !stats.foxes ? seconds : 0
+  island.render(
+    running ? Math.min(0.12, seconds * Math.pow(speed, 0.46)) : 0,
+    illumination,
+    exitTime,
+  )
   $('loading').hidden = true
   requestAnimationFrame(frame)
 }

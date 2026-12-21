@@ -16,6 +16,7 @@
     <header>
       <div class="identity">
         <h1>Rabbit Fox Island</h1>
+        <p class="byline">By Aaryan Dehade <span>&amp;</span> Mann Patel</p>
         <button id="scenario" aria-expanded="false" aria-controls="choices">
           <span id="caseLabel">Case 1 · Uniform start</span><i data-icon="ChevronDown"></i>
         </button>
@@ -33,8 +34,8 @@
         <button
           id="chart"
           data-icon="ChartNoAxesCombined"
-          title="Population history"
-          aria-label="Population history"
+          title="Population history and animal scale"
+          aria-label="Population history and animal scale"
           aria-expanded="false"
           aria-controls="history"
         ></button>
@@ -77,6 +78,16 @@
         <h2>Island history</h2>
         <button class="close" aria-label="Close history" data-icon="X"></button>
       </div>
+      <div class="scales" role="group" aria-label="Animal scale">
+        <button data-scale="proportional" aria-pressed="true">Proportional</button>
+        <button data-scale="balanced" aria-pressed="false">Balanced</button>
+      </div>
+      <div class="sample">
+        <span>On screen</span>
+        <img src="./rabbit.svg" alt="Rabbits" /><b id="shownRabbits"></b>
+        <img src="./fox.svg" alt="Foxes" /><b id="shownFoxes"></b>
+      </div>
+      <p id="scaleNote"></p>
       <p id="interval"></p>
       <div id="plots"></div>
       <p id="changes"></p>
@@ -103,8 +114,13 @@
         <button class="close" aria-label="Close guide" data-icon="X"></button>
       </div>
       <p>
-        Each animal represents a group. Select any of the 64 squares for exact counts. The grass
-        thins as rabbits graze and greens up as it regrows.
+        Select any of the 64 squares for exact counts. The grass thins as rabbits graze and greens
+        up as it regrows.
+      </p>
+      <p>
+        Use the chart or press <b>R</b> to switch animal scales. Proportional follows the population
+        ratio. Balanced makes smaller groups easier to see. Animals that fall and fade illustrate
+        deaths recorded by the simulation.
       </p>
       <p>
         Drag to orbit, scroll or pinch to zoom, and right-drag or use two fingers to pan. Press

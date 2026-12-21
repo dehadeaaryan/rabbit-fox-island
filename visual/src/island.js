@@ -183,7 +183,7 @@ export function makeIsland(canvas, inspect) {
       camera.position.sub(controls.target).setLength(r).add(controls.target)
       controls.update()
     },
-    setWorld(world, rows) {
+    setWorld(world, rows, counts) {
       cells = world.cells
       if (!rows) {
         clock = 0
@@ -191,7 +191,11 @@ export function makeIsland(canvas, inspect) {
           levels[i] = c.vegetation
         })
       }
-      wildlife.sync(world, rows)
+      wildlife.sync(world, rows, counts)
+    },
+    resample(world, counts, paused) {
+      wildlife.sync(world, null, counts, false)
+      if (paused) wildlife.settle(false)
     },
     settle() {
       cells.forEach((c, i) => {
@@ -199,7 +203,7 @@ export function makeIsland(canvas, inspect) {
       })
       wildlife.settle()
     },
-    render(dt, light) {
+    render(dt, light, exitTime = 0) {
       controls.update()
       clock += dt
       // One moving key light casts shadows and drives the ocean reflection.
@@ -220,7 +224,7 @@ export function makeIsland(canvas, inspect) {
         levels[i] = THREE.MathUtils.damp(levels[i], cells[i].vegetation, 2, dt)
       sea.update(clock, light, direction)
       terrain.update(clock, levels)
-      wildlife.update(dt)
+      wildlife.update(dt + exitTime)
       renderer.render(scene, camera)
     },
   }

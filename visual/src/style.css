@@ -135,6 +135,17 @@ h1 {
   font-size: clamp(30px, 2.85vw, 54px);
   text-shadow: 0 2px 12px #062c3d66;
 }
+.byline {
+  margin: 5px 0 0 1px;
+  font-size: clamp(13px, 1vw, 16px);
+  font-weight: 550;
+  color: #fff8dc;
+  text-shadow: 0 1px 5px #032a35ad;
+}
+.byline span {
+  font-family: 'Fraunces Variable', Georgia, serif;
+  font-style: italic;
+}
 #scenario {
   width: auto;
   height: 32px;
@@ -377,7 +388,7 @@ h2 {
 }
 #choices,
 #square {
-  top: calc(var(--edge) + 95px);
+  top: calc(var(--edge) + 118px);
   left: var(--space);
 }
 #choices button[data-case] {
@@ -431,6 +442,49 @@ h2 {
 #help {
   right: calc(var(--space) + 68px);
   bottom: calc(var(--edge) + 75px);
+}
+.scales,
+.sample {
+  display: flex;
+  align-items: center;
+}
+.scales {
+  gap: 3px;
+  background: #e8ebdb;
+  border-radius: 20px;
+  padding: 3px;
+  margin-top: 16px;
+}
+.scales button {
+  flex: 1;
+  height: 31px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: inherit;
+}
+.scales button[aria-pressed='true'] {
+  color: #fffcef;
+  background: #204a40;
+}
+.sample {
+  margin-top: 14px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.sample span {
+  margin-right: auto;
+}
+.sample img {
+  width: 23px;
+  margin-left: 10px;
+}
+#scaleNote {
+  margin-top: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dedfcd;
+  font-size: 13px;
 }
 #plots section {
   display: grid;
@@ -500,6 +554,10 @@ h2 {
   }
   h1 {
     font-size: 26px;
+  }
+  .byline {
+    font-size: 12px;
+    margin-top: 3px;
   }
   #scenario {
     height: 25px;
@@ -590,11 +648,11 @@ h2 {
   #choices,
   #history,
   #help {
-    top: calc(var(--edge) + 122px);
+    top: calc(var(--edge) + 145px);
     left: var(--space);
     right: auto;
     bottom: auto;
-    max-height: calc(100% - 166px);
+    max-height: calc(100% - 184px);
   }
 }
 @media (max-width: 355px) {
@@ -626,6 +684,10 @@ h2 {
   }
   header {
     display: flex;
+  }
+  .byline {
+    font-size: 11px;
+    margin-top: 2px;
   }
   #scenario {
     height: 22px;
@@ -675,8 +737,8 @@ h2 {
   #help,
   #square,
   #history {
-    top: 70px;
+    top: 82px;
     bottom: auto;
-    max-height: calc(100% - 84px);
+    max-height: calc(100% - 96px);
   }
 }

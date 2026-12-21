@@ -373,7 +373,44 @@ function foxMotion(b, t, pace, graze) {
   }
 }
 
-// time is an absolute animation clock in seconds, pace and graze are in [0, 1].
+// Fold the legs before rolling onto a flank. The ears and tail follow a little later.
+function fallMotion(b, bunny, side, fall) {
+  const { smoothstep, lerp } = THREE.MathUtils
+  const fold = smoothstep(fall, 0.02, 0.58)
+  const tip = smoothstep(fall, 0.23, 0.81)
+  const ears = smoothstep(fall, 0.18, 0.91)
+  const tail = smoothstep(fall, 0.48, 1)
+  const roll = side * ((bunny ? 1.56 : 1.46) * tip + 0.04 * sin(PI * smoothstep(fall, 0.58, 1)))
+  b.base.rotation.x = roll
+  // Offset the ground-level root as support shifts from the paws to the hip.
+  b.base.position.y += bunny
+    ? 0.105 * Math.abs(sin(roll)) + 0.074 * (1 - cos(roll)) ** 2
+    : 0.16 * (1 - cos(roll)) - 0.04 * sin(PI * tip)
+  b.base.position.z = -(bunny ? 0.14 : 0.32) * sin(roll)
+  b.body.position.y = lerp(b.body.position.y, bunny ? 0.23 : 0.417, fold)
+  b.body.rotation.z = lerp(b.body.rotation.z, -0.08, fold)
+  b.head.rotation.x = lerp(b.head.rotation.x, -side * 0.07, tip)
+  b.head.rotation.y = lerp(b.head.rotation.y, -side * (bunny ? 0.1 : 0.23), fold)
+  b.head.rotation.z = lerp(b.head.rotation.z, bunny ? -0.28 : -0.38, fold)
+  b.eyes.scale.y = lerp(b.eyes.scale.y, 0.05, smoothstep(fall, 0.01, 0.32))
+  b.tail.rotation.z = lerp(b.tail.rotation.z, bunny ? 0.36 : 0.64, tail)
+  if (!bunny) b.tail.rotation.y = lerp(b.tail.rotation.y, side * 0.02, fold)
+  function bend(joint, pitch) {
+    joint.rotation.z = lerp(joint.rotation.z, pitch, fold)
+  }
+  for (const s of [-1, 1]) {
+    const ear = b['ear' + s].rotation
+    ear.x = lerp(ear.x, s * 0.05, ears)
+    ear.y = lerp(ear.y, 0, ears)
+    ear.z = lerp(ear.z, (bunny ? 1.57 : 0.87) + s * side * 0.09, ears)
+    bend(b['front' + s], (bunny ? 0.47 : 0.72) + s * side * 0.14)
+    bend(b['back' + s], (bunny ? 0.13 : -0.28) + s * side * 0.08)
+    bend(b['heel' + s], bunny ? 0.19 : 1.23)
+    if (!bunny) bend(b['wrist' + s], -1.16)
+  }
+}
+
+// time is an absolute animation clock in seconds. Pass linear fall progress from 0 to 1.
 // Geometry and material are shared across the herd; rigs are independent.
 export function makeAnimal(kind, variant = 0) {
   const key = kind + (variant % 4)
@@ -407,7 +444,15 @@ export function makeAnimal(kind, variant = 0) {
   skin.bind(skeleton)
   const motion = bunny ? rabbitMotion : foxMotion
   const offset = (variant * 1.618034) % 17
-  function animate(time, pace = 0, graze = 0) {
+  function animate(time, pace = 0, graze = 0, fall = 0) {
+    if (fall) {
+      const gait = 1 - THREE.MathUtils.smoothstep(fall, 0, 0.32)
+      pace *= gait
+      graze *= gait
+    } else if (bones.base.rotation.x) {
+      bones.base.rotation.x = 0
+      bones.base.position.z = 0
+    }
     const t = time + offset
     const still = (1 - pace) * (1 - graze)
     motion(bones, t, pace, graze)
@@ -416,7 +461,30 @@ export function makeAnimal(kind, variant = 0) {
     bones.head.rotation.z += graze * 0.036 * sin(12.9 * t)
     const blink = Math.max(0, cos(t * 1.76 + 1.5)) ** 160
     bones.eyes.scale.y = 1 - 0.95 * blink
+    if (fall) fallMotion(bones, bunny, variant % 2 ? -1 : 1, fall)
+  }
+  // Keep the opaque shared coat for live animals. Only a fading animal needs
+  // a material of its own, and that material can be reused on its next exit.
+  let translucent
+  function setOpacity(value) {
+    if (value >= 1) {
+      skin.material = coat
+    } else {
+      translucent ??= coat.clone()
+      translucent.transparent = true
+      translucent.opacity = value
+      skin.material = translucent
+    }
+    skin.castShadow = value > 0.55
   }
   animate(0)
-  return { root, animate, dispose: () => skeleton.dispose() }
+  return {
+    root,
+    animate,
+    setOpacity,
+    dispose() {
+      skeleton.dispose()
+      translucent?.dispose()
+    },
+  }
 }

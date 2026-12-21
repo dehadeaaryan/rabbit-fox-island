@@ -1,5 +1,7 @@
 # Rabbit Fox Island
 
+**[Launch the live 3D simulation](https://mann1562.github.io/rabbit-fox-island/)** · No installation required. Each browser runs its own island.
+
 A predator–prey simulation built for COSC 40703, High Performance and Parallel Computing. Explore an 8 × 8 island where rabbits graze, foxes hunt, and both populations move between squares.
 
 The [3D visualizer](visual/) runs in a browser with Three.js and parallel Web Workers. The [original C/OpenMP program](src/) runs in a terminal. Both draw on [Project A in the assignment](hpc_semesterproject.pdf#page=3).
@@ -36,7 +38,9 @@ Install [Node.js LTS](https://nodejs.org/en/download) and double-click [Launch I
 
 - Drag to orbit, pinch or scroll to zoom, and use two fingers or right-drag to pan.
 - Press **Space** to pause. Press **G** to show the grid, then select a square for its exact counts. Each animated animal represents a group.
-- Change the starting case under the title. Use the chart button to compare the rabbit, fox and vegetation histories.
+- Change the starting case under the title. Use the chart button to compare population histories and see how many animals each model represents.
+- Press **R** to switch between **Proportional** and **Balanced**. The first view opens with 50 rabbits and one fox in Case 1, matching the 6,400 to 128 ratio. Balanced makes the foxes easier to follow.
+- Watch for a fox pouncing, a fallen animal fading into golden flecks, and young animals growing after a litter arrives.
 - The lighting button switches between the automatic day and night cycle, moonlight and daylight.
 
 See the [visual simulation guide](visual/README.md) for the model assumptions, parallel implementation, tests and build commands.

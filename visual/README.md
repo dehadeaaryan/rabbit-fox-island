@@ -1,5 +1,7 @@
 # Rabbit Fox Island in 3D
 
+**[Launch the live 3D simulation](https://mann1562.github.io/rabbit-fox-island/)** in a browser with WebGL 2. Reload the page to start a fresh run.
+
 ## Run on macOS
 
 Install [Node.js LTS](https://nodejs.org/en/download) with npm (Node.js 22.12 or a newer LTS release). For a fresh checkout, see the [Mac setup instructions](../README.md#run-the-3d-island-on-a-mac). Open Terminal in this `visual` folder and run the following commands.
@@ -35,7 +37,17 @@ GitHub serves the files in `visual/dist`. Each visitor's browser runs its own si
 - **Space** pauses or resumes playback. The step button pauses and advances by one full day. At 1× a day lasts eight seconds. The sun and moon button switches from automatic lighting to fixed moonlight, fixed daylight and back to automatic.
 - The sky starts in daylight and moves through sunset, night and dawn. At 1× the light follows the simulated day. At higher speeds the sky keeps its eight-second loop to avoid flashing. Pausing freezes the sky, and stepping one full day keeps the same lighting phase.
 - The chart beside the population totals shows up to 360 daily snapshots. Day 1 opens on the initial conditions. Events from the end of each day appear with the following day's starting state.
-- Animals are a sample of the local populations. Migration destinations influence their movement. Individual hops, grazing, running and chases illustrate behavior. Only the model determines births and deaths.
+
+### Reading the animals on screen
+
+The totals at the top are exact. The 3D animals are a sample. Open the chart to see the current sample size and approximate group sizes. Use its scale buttons or press **R** to change views without restarting.
+
+- **Proportional** uses one group size for both species. Case 1 starts with 50 rabbits and one fox, each representing 128 animals. Group size adjusts as the population changes. Counts round to whole animals, with at least one of each surviving species.
+- **Balanced** scales each species separately using half the square root of its population, rounded to whole animals. Case 1 starts with 40 rabbits and six foxes. This view makes it easier to follow several hunts at once.
+
+The scene allows up to 56 rabbits and 18 foxes, with room for up to three rabbits and two foxes assigned to each square. The animation follows sampled migration paths. An animal can cross a square while chasing or fleeing, so use the grid for exact local counts.
+
+Some recorded catches trigger a short pursuit and pounce. A death can appear as an animal folding its legs, falling onto its side and fading into golden flecks. New animals from litters appear small and grow. These sequences illustrate events reported by the model. Changing the scale never changes a population or creates a death.
 
 ## Relationship to the semester project
 
@@ -53,4 +65,4 @@ The simulation uses a continuous day counter. Rabbit and fox pairs breed every 6
 - Shore squares exchange animals with other land squares. Diagonals count as adjacent. Rabbits migrate to an adjacent square with stochastic rounding of the 20% total. Each fox picks a uniformly random square up to two steps away, including its current square.
 - The island-wide vegetation readout is the arithmetic mean across all 64 cells.
 
-The simulation tests cover the three starting cases, reproduction, plant growth, hunting, mortality, population conservation, migration bounds, worker partitioning and reproducibility.
+The simulation tests cover the three starting cases, reproduction, plant growth, hunting, mortality, population conservation, migration bounds, worker partitioning and reproducibility. Visual tests also check both population scales, migration, growth, falls, pausing and resets.
